@@ -399,16 +399,97 @@ legend { padding: 0; }
   border-top: 1px solid rgba(255, 255, 255, .10); margin-top: 36px; padding-top: 18px; font-size: 11.5px; color: #71717A;
 }
 
+/* ───────────── Hero promo band ───────────── */
+.promo-band {
+  display: flex; align-items: center; justify-content: space-between; gap: 24px;
+  margin-top: 30px; padding: 26px 28px;
+  background: var(--butter-50); border: 1px solid var(--butter-300); border-radius: 16px;
+}
+.promo-copy { min-width: 0; }
+.promo-tag {
+  display: inline-flex; align-items: center; gap: 7px;
+  font-family: var(--font-en); font-size: 11.5px; font-weight: 700; letter-spacing: .1em; color: var(--ink-2);
+}
+.promo-line { margin-top: 10px; font-size: 19px; font-weight: 800; letter-spacing: -.02em; line-height: 1.5; color: var(--ink); }
+.promo-line strong { background-image: linear-gradient(transparent 60%, var(--butter-200) 60%, var(--butter-200) 94%, transparent 94%); padding: 0 2px; }
+.promo-sub { margin-top: 8px; font-size: 13.5px; line-height: 1.65; color: var(--ink-2); }
+.promo-actions { display: flex; flex-direction: column; gap: 10px; flex: none; }
+.promo-band + .hero-actions { margin-top: 22px; }
+
+/* ───────────── 01 Why ───────────── */
+.why-grid { margin-top: 40px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.why-card { border: 1px solid var(--card-line); border-radius: var(--radius); background: #fff; padding: 26px 24px; }
+.why-tag { font-family: var(--font-en); font-size: 11.5px; font-weight: 700; letter-spacing: .1em; color: var(--muted); }
+.why-card h3 { margin-top: 10px; font-size: 19px; font-weight: 800; letter-spacing: -.02em; line-height: 1.4; }
+.why-card > p:not(.why-tag) { margin-top: 12px; font-size: 14px; line-height: 1.7; color: var(--ink-2); }
+
+/* ───────────── 02 Solutions ───────────── */
+.sol-grid { margin-top: 40px; display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.sol-card {
+  display: flex; flex-direction: column;
+  background: #fff; border: 1px solid var(--card-line); border-radius: 16px; padding: 30px 28px;
+  box-shadow: var(--shadow-sm);
+}
+.sol-card-wide { grid-column: 1 / -1; }
+.sol-top { display: flex; align-items: center; gap: 10px; }
+.sol-no {
+  display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 9px;
+  background: var(--ink); color: #fff; font-family: var(--font-en); font-size: 13px; font-weight: 700; flex: none;
+}
+.sol-tag { font-family: var(--font-en); font-size: 11px; font-weight: 700; letter-spacing: .12em; color: var(--muted); }
+.sol-title { margin-top: 16px; font-size: 22px; font-weight: 800; letter-spacing: -.02em; line-height: 1.35; }
+.sol-badge {
+  display: inline-block; margin-left: 4px; padding: 5px 10px; border-radius: 7px; vertical-align: middle;
+  background: var(--butter-200); color: var(--ink); font-size: 12px; font-weight: 800; letter-spacing: -.01em;
+}
+.sol-badge-plain { background: var(--line-soft); color: var(--ink-2); }
+.sol-quote {
+  margin-top: 14px; padding-left: 14px; border-left: 3px solid var(--butter-300);
+  font-size: 15px; font-weight: 700; line-height: 1.6; letter-spacing: -.01em; color: var(--ink);
+}
+.sol-desc { margin-top: 12px; font-size: 14.5px; line-height: 1.7; color: var(--ink-2); }
+.sol-desc strong { color: var(--ink); }
+.sol-list { margin-top: 16px; display: grid; gap: 8px; }
+.sol-list li { position: relative; padding-left: 18px; font-size: 13.8px; line-height: 1.6; color: var(--ink-2); }
+.sol-list li::before { content: ""; position: absolute; left: 2px; top: .68em; width: 6px; height: 6px; border-radius: 2px; background: var(--butter-400); }
+.sol-list li strong { color: var(--ink); }
+.sol-action { margin-top: auto; padding-top: 22px; display: flex; flex-wrap: wrap; gap: 10px; }
+.sol-sub-grid { margin-top: 20px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.sol-sub { border: 1px solid var(--line-soft); background: var(--bg-soft); border-radius: 12px; padding: 20px 18px; }
+.sol-sub-tag { font-family: var(--font-en); font-size: 10.5px; font-weight: 700; letter-spacing: .12em; color: var(--muted); }
+.sol-sub h4 { margin-top: 8px; font-size: 16px; font-weight: 800; letter-spacing: -.015em; line-height: 1.4; }
+.sol-sub p:not(.sol-sub-tag) { margin-top: 8px; font-size: 13.5px; line-height: 1.65; color: var(--ink-2); }
+.sol-sub p strong { color: var(--ink); }
+
+.price-subhead { margin-top: 46px; font-size: 20px; font-weight: 800; letter-spacing: -.02em; }
+.price-subhead + .table-wrap { margin-top: 16px; }
+
+/* ───────────── 05 Quick mail ───────────── */
+.quick-mail {
+  margin-top: 32px; display: flex; align-items: center; justify-content: space-between; gap: 20px;
+  padding: 22px 26px; background: var(--butter-50); border: 1px solid var(--butter-300); border-radius: 14px;
+}
+.quick-mail-title { font-size: 17px; font-weight: 800; letter-spacing: -.015em; }
+.quick-mail-sub { margin-top: 6px; font-size: 13.5px; line-height: 1.65; color: var(--ink-2); }
+.quick-mail .btn { flex: none; }
+
 /* ───────────── Responsive ───────────── */
 @media (max-width: 1000px) {
   .steps { grid-template-columns: repeat(2, 1fr); }
   .expose-list { grid-template-columns: 1fr; gap: 16px; }
   .footer-inner { grid-template-columns: 1fr 1fr; }
   .footer-brand { grid-column: 1 / -1; }
+  .why-grid { grid-template-columns: 1fr; }
+  .sol-sub-grid { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 860px) {
   .nav-toggle { display: inline-flex; }
+  .sol-grid { grid-template-columns: 1fr; }
+  .sol-card-wide { grid-column: auto; }
+  .promo-band { flex-direction: column; align-items: stretch; gap: 18px; }
+  .promo-actions { flex-direction: row; flex-wrap: wrap; }
+  .quick-mail { flex-direction: column; align-items: stretch; }
   .site-nav {
     position: absolute; left: 0; right: 0; top: var(--header-h);
     display: none; flex-direction: column; align-items: stretch; gap: 0;
@@ -471,6 +552,20 @@ legend { padding: 0; }
   .split-card, .expose { padding: 22px 18px; }
   .split-card h3 { font-size: 18px; }
   .expose-title { font-size: 16px; }
+
+  .promo-band { padding: 20px 18px; }
+  .promo-line { font-size: 16.5px; }
+  .promo-sub { font-size: 13px; }
+  .promo-actions { flex-direction: column; }
+  .promo-actions .btn { width: 100%; }
+  .why-card { padding: 22px 18px; }
+  .sol-card { padding: 22px 18px; }
+  .sol-title { font-size: 19px; }
+  .sol-action .btn { width: 100%; }
+  .sol-sub { padding: 16px 14px; }
+  .price-subhead { margin-top: 36px; font-size: 18px; }
+  .quick-mail { padding: 18px 16px; }
+  .quick-mail .btn { width: 100%; }
 
   .price-table tbody tr { padding: 18px 16px; }
   .price-table tbody th, .price-table tbody td { grid-template-columns: 78px minmax(0, 1fr); }
