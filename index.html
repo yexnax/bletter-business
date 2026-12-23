@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>BLETTER 비즈니스 — 브랜드·광고주 캠페인 등록 | business.bletter.kr</title>
-  <meta name="description" content="브레터 비즈니스(business.bletter.kr) — 크리에이터에게 브랜드 캠페인을 직접 연결하는 광고주 전용 페이지. 캠페인 등록 0원 오픈 프로모션, 수수료·환불·표시광고·초상권 필수 안내, 8단계 셀프 등록 신청서.">
+  <meta name="description" content="브레터 비즈니스(business.bletter.kr) — 크리에이터에게 브랜드 캠페인을 직접 연결하는 광고주 전용 페이지. 캠페인 등록 0원 오픈 프로모션, 수수료·환불·표시광고·초상권 필수 안내, 8단계 셀프 등록 신청서 바로 접수.">
   <meta name="theme-color" content="#FFFFFF">
   <meta name="robots" content="index,follow">
   <link rel="canonical" href="https://business.bletter.kr/">
@@ -22,7 +22,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&display=swap">
-  <link rel="stylesheet" href="./style.css?v=20261223-2">
+  <link rel="stylesheet" href="./style.css?v=20261223-3">
 </head>
 <body id="top">
   <a class="skip-link" href="#main">본문 바로가기</a>
@@ -67,7 +67,7 @@
           <a class="btn btn-dark" href="#register">캠페인 등록 신청하기</a>
           <a class="btn btn-ghost" href="#pricing">수수료·안내 확인하기</a>
         </div>
-        <p class="hero-note">신청서는 이 페이지에서 작성해 복사하거나 메일로 바로 보낼 수 있습니다. (제출 데이터 외부 전송 없음)</p>
+        <p class="hero-note">8단계 신청서를 작성하면 페이지에서 바로 접수됩니다. 작성한 신청서는 암호화되어 브레터 접수함에 안전하게 저장되며, 외부에 공개되지 않습니다.</p>
 
         <div class="stats-board" aria-label="브레터 현황">
           <div class="stats-head">
@@ -75,21 +75,29 @@
             <p class="stats-live"><span class="live-dot" aria-hidden="true"></span><span>bletter.kr 캠페인 현황 · 데이터 기준 <span id="dataNote">2026.12.23 13:24 KST</span></span></p>
           </div>
           <ul class="stats-grid">
-            <li class="stat">
-              <p class="stat-num">400+<span class="stat-unit">건</span></p>
-              <p class="stat-label">네이버 클립 채널 협업</p>
-            </li>
             <li class="stat stat-accent">
-              <p class="stat-num">2,100+<span class="stat-unit">건</span></p>
+              <p class="stat-num"><span data-stat="total">8,508</span><span class="stat-unit">건</span></p>
+              <p class="stat-label">진행 중인 캠페인</p>
+            </li>
+            <li class="stat">
+              <p class="stat-num"><span data-stat="paid">2,100</span><span class="stat-unit">건</span></p>
               <p class="stat-label">원고료 확정 캠페인</p>
             </li>
             <li class="stat">
-              <p class="stat-num">100+<span class="stat-unit">건</span></p>
+              <p class="stat-num"><span data-stat="reward50k">362</span><span class="stat-unit">건</span></p>
+              <p class="stat-label">원고료 5만 원 이상</p>
+            </li>
+            <li class="stat">
+              <p class="stat-num"><span data-stat="clip">409</span><span class="stat-unit">건</span></p>
+              <p class="stat-label">네이버 클립 채널 협업</p>
+            </li>
+            <li class="stat">
+              <p class="stat-num"><span data-stat="xhs">106</span><span class="stat-unit">건</span></p>
               <p class="stat-label">샤오홍슈 채널 협업</p>
             </li>
             <li class="stat">
-              <p class="stat-num">4<span class="stat-unit">개국어</span></p>
-              <p class="stat-label">한국어 · English · 中文 · 日本語</p>
+              <p class="stat-num"><span data-stat="global">117</span><span class="stat-unit">건</span></p>
+              <p class="stat-label">해외 · 글로벌 캠페인</p>
             </li>
           </ul>
         </div>
@@ -115,7 +123,7 @@
             <p>원고료가 확정된 캠페인을 중심으로 선별해 한곳에서 비교하고, 조건이 맞으면 브랜드 링크로 직접 지원합니다.</p>
             <ul class="check-list">
               <li>원고료·카테고리·마감임박·경쟁률 필터로 캠페인 비교</li>
-              <li>인스타그램(피드·릴스)·유튜브·틱톡·블로그·샤오홍슈 채널별 탐색</li>
+              <li>인스타그램(피드·릴스)·네이버 클립·유튜브·틱톡·블로그·샤오홍슈 채널별 탐색</li>
               <li>금액은 모두 <strong>₩</strong> 하나로 표기해 헷갈림 없는 조건 확인</li>
             </ul>
           </article>
@@ -130,6 +138,24 @@
             </ul>
           </article>
         </div>
+
+        <ul class="strength-row" aria-label="브레터 캠페인 강점">
+          <li class="strength-card">
+            <p class="strength-tag">네이버 클립</p>
+            <p class="strength-num"><span data-stat="clip">409</span><span class="stat-unit">건</span></p>
+            <p class="strength-desc">네이버 클립 채널 협업 캠페인을 한곳에서 비교</p>
+          </li>
+          <li class="strength-card">
+            <p class="strength-tag">고원고료 캠페인</p>
+            <p class="strength-num">원고료 5만 원 이상 <span data-stat="reward50k">362</span><span class="stat-unit">건</span></p>
+            <p class="strength-desc">원고료가 확정된 캠페인만 모아 조건 확인</p>
+          </li>
+          <li class="strength-card strength-card-accent">
+            <p class="strength-tag">해외 · 글로벌 특화</p>
+            <p class="strength-num"><span data-stat="global">117</span><span class="stat-unit">건</span></p>
+            <p class="strength-desc">샤오홍슈 포함 해외·글로벌 진출 캠페인</p>
+          </li>
+        </ul>
 
         <div class="expose">
           <h3 class="expose-title">캠페인은 이렇게 노출됩니다</h3>
@@ -175,9 +201,18 @@
           <p class="sec-eyebrow">02 — PRICING</p>
           <h2 class="sec-title" id="pricingTitle">상품 및 수수료 안내</h2>
           <p class="sec-lead">
-            광고주가 선택할 수 있는 상품은 아래 세 가지입니다. 모든 금액은 부가세 별도 기준이며,
-            실제 적용 수수료율과 조건은 신청 확인 후 서면으로 최종 확정합니다.
+            브레터 비즈니스의 유료 수익 모델은 <strong>① 유료 캠페인 중개 수수료</strong>,
+            <strong>② 올인원 대행 패키지</strong>, <strong>③ 샤오홍슈 · 해외 진출 패키지</strong> 세 가지입니다.
+            모든 금액은 부가세 별도 기준이며, 실제 적용 수수료율과 조건은 신청 확인 후 서면으로 최종 확정합니다.
           </p>
+        </div>
+
+        <div class="zero-ads" role="note">
+          <p class="zero-ads-badge">광고·팝업 0%</p>
+          <div>
+            <h3 class="zero-ads-title">상단·팝업광고 0% 원칙</h3>
+            <p class="zero-ads-desc">브레터는 <strong>광고·팝업 0%</strong> 원칙으로 운영합니다. 상단·팝업광고 지면을 판매하지 않고, 실제 캠페인 중개·대행·해외 진출 패키지 수익으로만 운영합니다.</p>
+          </div>
         </div>
 
         <div class="table-wrap">
@@ -203,20 +238,29 @@
               </tr>
               <tr>
                 <th scope="row" data-label="상품">
-                  <span class="price-name">유료·원고료 캠페인 중개</span>
+                  <span class="price-name">1. 유료 캠페인 중개 수수료</span>
                 </th>
-                <td data-label="비용"><p class="price-cost">원고료의 10~15%</p><p class="price-cost-sub">캠페인별 사전 확정 안내</p></td>
+                <td data-label="비용"><p class="price-cost">10~15%</p><p class="price-cost-sub">지급 원고료 기준 · 캠페인별 사전 확정</p></td>
                 <td data-label="포함 내용">지급 원고료가 있는 캠페인의 중개와 정산 지원. 수수료율은 캠페인 조건 확인 시 사전에 확정해 안내합니다.</td>
                 <td data-label="지급 · 환불 기준">모집 미진행 또는 최종 미선정 시 선결제 금액 <strong>전액 환불</strong>. 수수료는 확정 안내 후에만 결제합니다.</td>
               </tr>
               <tr>
                 <th scope="row" data-label="상품">
-                  <span class="price-name">올인원 대행</span>
+                  <span class="price-name">2. 올인원 대행 패키지</span>
                   <span class="price-badge price-badge-plain">10건 기준</span>
                 </th>
-                <td data-label="비용"><p class="price-cost">20~25만 원~</p><p class="price-cost-sub">10건 기준 · 규모·일정에 따라 견적</p></td>
+                <td data-label="비용"><p class="price-cost">10건 20~25만 원~</p><p class="price-cost-sub">규모·일정에 따라 견적</p></td>
                 <td data-label="포함 내용">모집 · 선정 · 가이드 전달 · 업로드 검수까지 브레터가 대신 진행합니다.</td>
                 <td data-label="지급 · 환불 기준">캠페인 규모·채널 수·일정에 따라 범위를 서면으로 먼저 안내하며, 진행 전 합의된 범위를 기준으로 정산합니다.</td>
+              </tr>
+              <tr>
+                <th scope="row" data-label="상품">
+                  <span class="price-name">3. 샤오홍슈 · 해외 진출 패키지</span>
+                  <span class="price-badge">브레터 특화</span>
+                </th>
+                <td data-label="비용"><p class="price-cost">별도 견적</p><p class="price-cost-sub">국가·언어·채널 범위에 따라 산정</p></td>
+                <td data-label="포함 내용">샤오홍슈 · 해외·글로벌 캠페인 데이터를 바탕으로 해외 진출 캠페인을 기획·번역·중개합니다.</td>
+                <td data-label="지급 · 환불 기준">진행 전 범위와 금액을 서면으로 확정합니다. 모집 미진행 또는 최종 미선정 시 선결제 금액 <strong>전액 환불</strong>.</td>
               </tr>
             </tbody>
           </table>
@@ -234,8 +278,9 @@
           <article class="note-card">
             <h3>오픈 프로모션 · 수수료 확정</h3>
             <ul>
-              <li><strong>기본 등록은 오픈 프로모션으로 0원</strong>입니다. 무료 범위는 기본 캠페인 등록·노출까지이며, 유료 중개·올인원 대행은 별도 상품입니다.</li>
-              <li>유료·원고료 캠페인 중개 수수료율(지급 원고료의 10~15%)과 오픈 프로모션 조건은 <strong>신청 확인 시 최종 서면 확정</strong>합니다.</li>
+              <li><strong>기본 등록은 오픈 프로모션으로 0원</strong>입니다. 무료 범위는 기본 캠페인 등록·노출까지이며, 유료 캠페인 중개·올인원 대행 패키지·샤오홍슈 · 해외 진출 패키지는 별도 상품입니다.</li>
+              <li><strong>광고·팝업 0% 원칙</strong> — 상단·팝업광고 지면은 판매하지 않습니다.</li>
+              <li>유료 캠페인 중개 수수료율(지급 원고료의 10~15%)과 오픈 프로모션 조건은 <strong>신청 확인 시 최종 서면 확정</strong>합니다.</li>
               <li>서면 확정 전에는 어떤 금액도 결제하지 않습니다.</li>
             </ul>
           </article>
@@ -256,7 +301,7 @@
           <li class="step">
             <span class="step-no">01</span>
             <h3>신청서 제출</h3>
-            <p>아래 8단계 신청서를 작성해 복사하거나 <strong>ad@bletter.kr</strong>로 메일을 보냅니다. 담당자가 내용을 확인하고 조건을 서면으로 회신합니다.</p>
+            <p>아래 8단계 신청서를 작성해 <strong>신청서 바로 접수하기</strong>를 누르면 즉시 접수됩니다. 담당자가 내용을 확인하고 <strong>ad@bletter.kr</strong>로 조건을 서면으로 회신합니다. 네트워크 오류 시에는 복사·메일 발송으로 접수할 수 있습니다.</p>
           </li>
           <li class="step">
             <span class="step-no">02</span>
@@ -347,9 +392,9 @@
           <p class="sec-eyebrow">05 — CAMPAIGN REGISTRATION</p>
           <h2 class="sec-title" id="registerTitle">캠페인 등록 신청서 <span class="sec-title-sub">8단계 셀프 등록</span></h2>
           <p class="sec-lead">
-            아래 8단계 항목을 모두 작성하고 동의 항목을 체크한 뒤 <strong>신청서 검토</strong>를 누르면
-            화면에 접수 요약이 만들어집니다. 요약을 복사해 메일로 보내거나, <strong>메일로 신청서 바로 보내기</strong> 버튼으로
-            <strong>ad@bletter.kr</strong>로 접수해 주세요. <em>이 페이지는 서버로 데이터를 전송하지 않습니다.</em>
+            아래 8단계 항목을 모두 작성하고 동의 항목을 체크한 뒤 <strong>신청서 바로 접수하기</strong>를 누르면 즉시 접수됩니다.
+            <em>작성한 신청서는 암호화되어 브레터 접수함에 안전하게 저장되며, 외부에 공개되지 않습니다.</em>
+            접수 후 요약을 복사해 두거나, <strong>ad@bletter.kr</strong>로 메일을 보낼 수도 있습니다.
           </p>
         </div>
 
@@ -470,26 +515,39 @@
           </div>
 
           <div class="form-actions">
-            <button type="submit" class="btn btn-dark" id="submitBtn">신청서 검토 · 접수 요약 만들기</button>
+            <button type="submit" class="btn btn-dark" id="submitBtn">신청서 바로 접수하기</button>
             <button type="button" class="btn btn-ghost" id="resetBtn">작성 내용 지우기</button>
           </div>
         </form>
 
-        <!-- 접수 요약 미리보기 -->
+        <!-- 접수 완료 -->
+        <section class="done-box" id="submissionSuccess" aria-labelledby="doneTitle" hidden>
+          <p class="done-badge">접수 완료</p>
+          <h3 class="done-title" id="doneTitle">신청서가 브레터 접수함에 정상 접수되었습니다.</h3>
+          <p class="done-lead">담당자가 내용을 확인한 뒤 <strong>ad@bletter.kr</strong>로 <strong>평균 24시간 내</strong> 회신드립니다. 접수 확인을 위해 아래 신청 요약을 복사해 두세요.</p>
+          <p class="done-meta" id="successMeta"></p>
+          <div class="preview-actions">
+            <button type="button" class="btn btn-dark" id="successCopyBtn">신청 요약 복사</button>
+            <a class="btn btn-ghost" id="successMailBtn" href="mailto:ad@bletter.kr">ad@bletter.kr로 메일 보내기</a>
+          </div>
+          <p class="js-status" id="successCopyStatus" role="status" aria-live="polite"></p>
+        </section>
+
+        <!-- 접수 실패 시 안전 폴백: 접수 요약 미리보기 + 복사 + mailto -->
         <section class="preview" id="submissionPreview" aria-labelledby="previewTitle" hidden>
           <div class="preview-head">
             <div>
-              <p class="sec-eyebrow">REVIEW</p>
+              <p class="sec-eyebrow">FALLBACK</p>
               <h3 class="preview-title" id="previewTitle">접수 요약 미리보기</h3>
             </div>
-            <p class="preview-status" id="previewStatus">검증 통과 · 아래 내용을 확인해 주세요.</p>
+            <p class="preview-status" id="previewStatus">신청서를 확인해 주세요.</p>
           </div>
           <dl class="preview-list" id="previewList"></dl>
           <div class="preview-actions">
             <button type="button" class="btn btn-dark" id="copyBtn">신청 내용 전체 복사</button>
             <a class="btn btn-butter" id="mailBtn" href="mailto:ad@bletter.kr">메일로 신청서 바로 보내기</a>
           </div>
-          <p class="preview-note">버튼을 눌러도 이 페이지의 데이터는 외부로 자동 전송되지 않습니다. 복사한 내용을 이메일로 보내거나 메일 앱에서 전송을 눌러야 접수가 완료됩니다. · 수신 <strong>ad@bletter.kr</strong></p>
+          <p class="preview-note">접수가 완료되지 않았다면 아래 내용을 복사해 <strong>ad@bletter.kr</strong>로 보내거나, 메일 버튼으로 신청서를 보내 주세요. · 수신 <strong>ad@bletter.kr</strong></p>
           <p class="js-status" id="copyStatus" role="status" aria-live="polite"></p>
         </section>
       </div>
@@ -510,7 +568,7 @@
           </details>
           <details class="faq-item">
             <summary><span class="faq-q">Q2</span><span>오픈 프로모션 무료 범위는 어디까지인가요?</span></summary>
-            <div class="faq-a"><p><strong>기본 등록은 0원</strong>으로, 캠페인을 등록해 크리에이터 플랫폼에 기본 노출하는 것까지 무료입니다. 크리에이터가 브랜드 링크로 직접 지원하는 방식입니다. 유료·원고료 캠페인 중개(지급 원고료의 10~15%)와 올인원 대행(10건 기준 20~25만 원~)은 별도 상품이며, 오픈 프로모션 조건은 신청 확인 시 서면으로 최종 확정합니다.</p></div>
+            <div class="faq-a"><p><strong>기본 등록은 0원</strong>으로, 캠페인을 등록해 크리에이터 플랫폼에 기본 노출하는 것까지 무료입니다. 크리에이터가 브랜드 링크로 직접 지원하는 방식입니다. 유료 수익 모델은 유료 캠페인 중개 수수료(10~15%), 올인원 대행 패키지(10건 20~25만 원~), 샤오홍슈 · 해외 진출 패키지(브레터 특화) 세 가지이며, 상단·팝업광고 0% 원칙으로 운영합니다. 오픈 프로모션 조건은 신청 확인 시 서면으로 최종 확정합니다.</p></div>
           </details>
           <details class="faq-item">
             <summary><span class="faq-q">Q3</span><span>세금계산서 발행이 되나요?</span></summary>
@@ -526,7 +584,7 @@
           </details>
           <details class="faq-item">
             <summary><span class="faq-q">Q6</span><span>해외 · 샤오홍슈 캠페인도 가능한가요?</span></summary>
-            <div class="faq-a"><p>가능합니다. 브레터는 샤오홍슈 채널 협업 캠페인 <strong>100건</strong>(2026.12.23 기준)을 포함해 글로벌 협업 캠페인도 다룹니다. 희망 채널에서 <strong>샤오홍슈</strong>를 선택하고, 해외 대상 캠페인은 신청서의 필수 미션에 국가·언어 조건을 함께 적어 주세요. 가능한 범위는 신청 확인 후 안내드립니다.</p></div>
+            <div class="faq-a"><p>가능합니다. 브레터는 샤오홍슈 채널 협업 캠페인 <strong><span data-stat="xhs">106</span>건</strong>과 해외·글로벌 캠페인 <strong><span data-stat="global">117</span>건</strong>(실시간 기준)을 다룹니다. 희망 채널에서 <strong>샤오홍슈</strong>를 선택하고, 해외 대상 캠페인은 신청서의 필수 미션에 국가·언어 조건을 함께 적어 주세요. 해외 진출이 필요하면 <strong>샤오홍슈 · 해외 진출 패키지</strong>로 기획·번역·중개까지 진행할 수 있으며, 가능한 범위는 신청 확인 후 안내드립니다.</p></div>
           </details>
         </div>
       </div>
@@ -562,6 +620,6 @@
     </div>
   </footer>
 
-  <script src="./app.js?v=20261223-2" defer></script>
+  <script src="./app.js?v=20261223-3" defer></script>
 </body>
 </html>

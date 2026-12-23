@@ -1,13 +1,114 @@
 /* BLETTER 비즈니스 — business.bletter.kr
  * · 모바일 메뉴 토글
+ * · bletter.kr 실시간 캠페인 수치 (campaigns.json fetch · 실패 시 HTML 기본값 유지)
  * · 8단계 캠페인 등록 신청서 유효성 검사
- * · 접수 요약 미리보기 · 전체 복사 · mailto(ad@bletter.kr) 바로 보내기
- * · 제출 데이터는 어디에도 전송하지 않습니다. (서버 없음)
+ * · Supabase brand_inquiries 원클릭 접수 (INSERT 전용 publishable 키만 사용)
+ * · 접수 실패 시 접수 요약 복사 · mailto(ad@bletter.kr) 안전 폴백
  */
 (function () {
   "use strict";
 
   var CONTACT_EMAIL = "ad@bletter.kr";
+
+  /* ───────────── 0. 공개 설정 (publishable 키만 — service_role 등 비밀키 금지) ───────────── */
+  var SUPABASE_URL = "https://jpszwbjqcrklxsxahniy.supabase.co";
+  var SUPABASE_PUBLISHABLE_KEY = "sb_publishable_KlAGP1AVgdeSbjRz1yze-g_z57UUX7T";
+  var INQUIRY_ENDPOINT = SUPABASE_URL + "/rest/v1/brand_inquiries";
+  var LIVE_STATS_URL = "https://bletter.kr/data/campaigns.json";
+
+  /* ───────────── 0-1. bletter.kr 실시간 캠페인 수치 ───────────── */
+  var STAT_FALLBACK = { total: 8508, paid: 2100, reward50k: 362, clip: 409, xhs: 106, global: 117 };
+
+  /* 해외 판별 규칙 — bletter.kr config.js 의 window.BletterOverseas 와 동일한 기준 */
+  var PROVINCES = ["서울", "경기", "인천", "부산", "대구", "대전", "광주", "울산", "세종", "강원", "충북", "충남", "전북", "전남", "경북", "경남", "제주"];
+  var DEST = [
+    "도쿄", "오사카", "후쿠오카", "교토", "삿포로", "오키나와", "나고야",
+    "다낭", "하노이", "호치민", "나트랑", "푸꾸옥", "방콕", "치앙마이", "푸켓", "파타야",
+    "발리", "자카르타", "싱가포르", "쿠알라룸푸르", "코타키나발루", "세부", "보라카이", "마닐라",
+    "타이베이", "가오슝", "홍콩", "마카오", "상하이", "베이징", "칭다오", "괌", "사이판", "하와이",
+    "파리", "런던", "로마", "바르셀로나", "프라하", "뉴욕", "라스베가스", "시드니", "멜버른",
+    "일본", "베트남", "태국", "인도네시아", "말레이시아", "필리핀", "대만", "중국", "유럽",
+    "이탈리아", "스페인", "스위스", "독일", "체코", "미국", "캐나다", "호주", "뉴질랜드"
+  ];
+  var DEST_RE = new RegExp("(^|[^가-힣])(?:" + DEST.join("|") + ")(?![가-힣])");
+  var LA_RE = /(^|[^A-Za-z])LA(?![A-Za-z])/;
+  var TRAVEL_RE = /(여행|투어|패키지|입장권|항공권|항공|호텔|숙소|리조트|숙박|현지|예약|유람선|크루즈|관광|명소|랜드마크|자유여행)/;
+  var EXCLUDE_RE = /(일본어|중국어|스페인어|영어|회화|면접|hsk|인강|수강권|어학|학습|공부|필사|100일|180일|영양제|보조제|프로폴리스|기버터|마누카|리포좀|글루타치온|유산균|비타민|도서|교재|제품|구매평|페이백|맛집|식당|레스토랑|카페|디저트|베이글|버거|피자|치킨|고기|국수|라멘|우동|초밥|스시|돈까스|덮밥|돈부리|오마카세|분식|빵|제과|파스타|뷔페|훠궈|마라|딤섬|베이징덕|주점|포차|호프|술집|바비큐|바베큐|아로마|마사지|테라피|스파|왁싱|헤어|미용|사진관|파티룸)/;
+
+  function isOverseas(c) {
+    if (!c) return false;
+    var regs = c.regions || [];
+    for (var i = 0; i < regs.length; i++) {
+      if (PROVINCES.indexOf(regs[i]) !== -1) return false;
+    }
+    var t = [c.title || "", c.titleOriginal || "", c.offer || "", c.district || ""].join(" ");
+    if (!t) return false;
+    var low = t.toLowerCase();
+    if (t.indexOf("해외") !== -1) return true;
+    if (/esim|e-sim|usim/.test(low) || t.indexOf("유심사") !== -1 || t.indexOf("이심닷컴") !== -1) return true;
+    if (t.indexOf("구매대행") !== -1 || t.indexOf("해외배송") !== -1) return true;
+    if (EXCLUDE_RE.test(low)) return false;
+    if (t.indexOf("항공권") !== -1) return true;
+    if (DEST_RE.test(t) || LA_RE.test(t)) {
+      if (TRAVEL_RE.test(t) || c.category === "숙박·여행") return true;
+    }
+    return false;
+  }
+
+  function numberText(n) {
+    try { return Number(n).toLocaleString("ko-KR"); } catch (e) { return String(n); }
+  }
+
+  function setStat(key, value) {
+    if (typeof value !== "number" || !isFinite(value)) return;
+    var nodes = document.querySelectorAll('[data-stat="' + key + '"]');
+    for (var i = 0; i < nodes.length; i++) nodes[i].textContent = numberText(value);
+  }
+
+  function formatKst(iso) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(String(iso || ""));
+    if (!m) return "";
+    return m[1] + "." + m[2] + "." + m[3] + " " + m[4] + ":" + m[5] + " KST";
+  }
+
+  function computeStats(campaigns) {
+    var paid = 0, reward50k = 0, clip = 0, xhs = 0, global = 0;
+    campaigns.forEach(function (c) {
+      var channels = c.channels || [];
+      if (c.rewardKind === "원고료 확정") {
+        paid++;
+        if ((c.reward || 0) >= 50000) reward50k++;
+      }
+      if (channels.indexOf("클립") !== -1) clip++;
+      if (channels.indexOf("샤오홍슈") !== -1) xhs++;
+      if (isOverseas(c) || channels.indexOf("샤오홍슈") !== -1) global++;
+    });
+    return { total: campaigns.length, paid: paid, reward50k: reward50k, clip: clip, xhs: xhs, global: global };
+  }
+
+  function applyLiveStats(data) {
+    if (!data || !Array.isArray(data.campaigns) || data.campaigns.length === 0) return false;
+    var s = computeStats(data.campaigns);
+    Object.keys(s).forEach(function (k) { setStat(k, s[k]); });
+    var note = document.getElementById("dataNote");
+    var label = formatKst(data.generatedAt);
+    if (note && label) note.textContent = label;
+    return true;
+  }
+
+  function loadLiveStats() {
+    if (typeof window.fetch !== "function") return;
+    fetch(LIVE_STATS_URL, { cache: "default" }).then(function (res) {
+      if (!res.ok) throw new Error("stats " + res.status);
+      return res.json();
+    }).then(function (data) {
+      if (!applyLiveStats(data)) throw new Error("stats format");
+    }).catch(function () {
+      Object.keys(STAT_FALLBACK).forEach(function (k) { setStat(k, STAT_FALLBACK[k]); });
+    });
+  }
+
+  loadLiveStats();
 
   /* ───────────── 1. 모바일 메뉴 ───────────── */
   var navToggle = document.getElementById("navToggle");
@@ -42,8 +143,16 @@
   var copyStatus = $("copyStatus");
   var errorSummary = $("formErrorSummary");
   var resetBtn = $("resetBtn");
+  var submitBtn = $("submitBtn");
+  var successBox = $("submissionSuccess");
+  var successCopyBtn = $("successCopyBtn");
+  var successCopyStatus = $("successCopyStatus");
+  var successMeta = $("successMeta");
+  var successMailBtn = $("successMailBtn");
+  var submitDefaultLabel = submitBtn ? submitBtn.textContent : "신청서 바로 접수하기";
+  var isSubmitting = false;
 
-  var lastSummary = { text: "", subject: "", items: [] };
+  var lastSummary = { text: "", subject: "", items: [], record: null, brand: "" };
 
   function val(id) {
     var el = $(id);
@@ -200,11 +309,12 @@
     var offer = val("f-offer");
     var headcount = val("f-headcount");
     var deadline = val("f-deadline");
-    var channels = selectedValues("channels").join(", ");
+    var channelList = selectedValues("channels");
     var ctype = selectedValues("ctype").join(", ");
     var link = val("f-link");
     var mission = val("f-mission");
-    var tags = parseTags(val("f-tags")).map(function (t) { return "#" + t; }).join(" ");
+    var tagList = parseTags(val("f-tags"));
+    var tags = tagList.map(function (t) { return "#" + t; }).join(" ");
 
     var items = [
       ["브랜드명 (상호)", brand],
@@ -214,7 +324,7 @@
       ["제공 품목·가격 / 확정 원고료", offer],
       ["모집 인원", headcount + "명"],
       ["모집 마감일", deadline],
-      ["희망 채널", channels],
+      ["희망 채널", channelList.join(", ")],
       ["캠페인 유형", ctype],
       ["매장 주소 / 상품·지원 링크", link],
       ["필수 미션 · 불가능 일정", mission],
@@ -228,7 +338,29 @@
     lines.push("");
     lines.push("— 본 신청서는 business.bletter.kr 셀프 등록 신청서에서 작성되었습니다.");
     lines.push("수신: " + CONTACT_EMAIL);
-    return { items: items, subject: subject, text: lines.join("\n") };
+
+    var record = {
+      brand_name: brand,
+      contact_name: name,
+      email: email || null,
+      phone: phone || null,
+      channels: channelList,
+      campaign_type: ctype,
+      budget_text: offer,
+      mission: mission,
+      payload: {
+        offer: offer,
+        headcount: Number(headcount),
+        deadline: deadline,
+        link: link,
+        tags: tagList,
+        agree: true,
+        source: "business.bletter.kr",
+        submitted_at: new Date().toISOString()
+      }
+    };
+
+    return { items: items, subject: subject, text: lines.join("\n"), record: record, brand: brand };
   }
 
   function renderPreview(summary) {
@@ -248,34 +380,112 @@
   }
 
   function hidePreview() {
-    if (preview && !preview.hidden) {
-      preview.hidden = true;
-    }
+    if (preview && !preview.hidden) preview.hidden = true;
     if (copyStatus) copyStatus.textContent = "";
+  }
+
+  function hideSuccess() {
+    if (successBox && !successBox.hidden) successBox.hidden = true;
+    if (successCopyStatus) successCopyStatus.textContent = "";
+    if (submitBtn && !isSubmitting) {
+      submitBtn.disabled = false;
+      submitBtn.textContent = submitDefaultLabel;
+    }
+  }
+
+  function formatKstNow() {
+    try {
+      var p = {};
+      new Intl.DateTimeFormat("ko-KR", {
+        timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit",
+        hour: "2-digit", minute: "2-digit", hour12: false
+      }).formatToParts(new Date()).forEach(function (part) { p[part.type] = part.value; });
+      if (p.year) return p.year + "." + p.month + "." + p.day + " " + p.hour + ":" + p.minute + " KST";
+    } catch (e) { /* fall through */ }
+    return "";
+  }
+
+  function showSuccess(summary) {
+    if (preview) preview.hidden = true;
+    if (copyStatus) copyStatus.textContent = "";
+    if (successMeta) {
+      var now = formatKstNow();
+      successMeta.textContent = (now ? "접수 시각 " + now + " · " : "") + "회신 " + CONTACT_EMAIL + " (평균 24시간 내)";
+    }
+    if (successMailBtn) {
+      successMailBtn.href = "mailto:" + CONTACT_EMAIL +
+        "?subject=" + encodeURIComponent("[브레터 비즈니스] 접수 문의 — " + summary.brand);
+    }
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = "접수 완료";
+    }
+    if (successBox) {
+      successBox.hidden = false;
+      successBox.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
+
+  function showFallback(summary, message) {
+    isSubmitting = false;
+    if (submitBtn) {
+      submitBtn.disabled = false;
+      submitBtn.textContent = submitDefaultLabel;
+    }
+    renderPreview(summary);
+    if (previewStatus) previewStatus.textContent = "자동 접수 실패 · 복사 또는 메일로 접수";
+    if (copyStatus) copyStatus.textContent = message || "";
+    if (preview) preview.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function submitInquiry(summary) {
+    if (isSubmitting) return;
+    hideSuccess();
+    hidePreview();
+    isSubmitting = true;
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = "접수 중…";
+    }
+    fetch(INQUIRY_ENDPOINT, {
+      method: "POST",
+      headers: {
+        "apikey": SUPABASE_PUBLISHABLE_KEY,
+        "Authorization": "Bearer " + SUPABASE_PUBLISHABLE_KEY,
+        "Content-Type": "application/json",
+        "Prefer": "return=minimal"
+      },
+      body: JSON.stringify(summary.record)
+    }).then(function (res) {
+      if (!res.ok) throw new Error("inquiry " + res.status);
+      isSubmitting = false;
+      showSuccess(summary);
+    }).catch(function () {
+      showFallback(summary, "자동 접수 연결에 실패했습니다. 아래 요약을 복사해 " + CONTACT_EMAIL + "로 보내 주세요.");
+    });
   }
 
   form.addEventListener("submit", function (e) {
     e.preventDefault();
+    if (isSubmitting) return;
     clearErrors();
     var errors = validateAll();
     if (errors.length > 0) {
       hidePreview();
+      hideSuccess();
       if (errorSummary) {
         errorSummary.textContent = "입력하지 않았거나 형식이 맞지 않는 항목이 " + errors.length + "개 있습니다. 표시된 항목을 확인해 주세요.";
         errorSummary.hidden = false;
       }
-      previewStatus.textContent = "";
+      if (previewStatus) previewStatus.textContent = "";
       focusField(errors[0]);
       return;
     }
     lastSummary = buildSummary();
-    renderPreview(lastSummary);
-    if (previewStatus) previewStatus.textContent = "검증 통과 · 접수 요약이 만들어졌습니다.";
-    if (copyStatus) copyStatus.textContent = "";
-    preview.scrollIntoView({ behavior: "smooth", block: "start" });
+    submitInquiry(lastSummary);
   });
 
-  /* 입력을 고치면 해당 오류를 지우고, 만들어 둔 요약은 최신 내용과 어긋나지 않도록 숨긴다 */
+  /* 입력을 고치면 해당 오류를 지우고, 이전 접수 결과·요약은 최신 내용과 어긋나지 않도록 숨긴다 */
   form.addEventListener("input", function (e) {
     var t = e.target;
     if (!t) return;
@@ -288,8 +498,8 @@
     if (key) setError(key, "");
     if (t.name === "channels") setError("channels", "");
     if (t.name === "ctype") setError("ctype", "");
-    if (errorSummary.hidden === false) { /* 요약 문구는 유지 */ }
     hidePreview();
+    hideSuccess();
   });
 
   form.addEventListener("change", function (e) {
@@ -299,6 +509,7 @@
     if (t.name === "ctype") setError("ctype", "");
     if (t.id === "f-agree") setError("agree", "");
     hidePreview();
+    hideSuccess();
   });
 
   /* ───────────── 3. 복사 ───────────── */
@@ -325,31 +536,38 @@
     return Promise.resolve(legacyCopy(text));
   }
 
-  copyBtn.addEventListener("click", function () {
-    if (!lastSummary.text) return;
-    copyText(lastSummary.text).then(function (ok) {
-      if (copyStatus) {
-        copyStatus.textContent = ok
-          ? "신청 내용 전체를 복사했습니다. 메일에 붙여넣어 " + CONTACT_EMAIL + "로 보내 주세요."
+  function bindCopy(btn, statusEl) {
+    if (!btn || !statusEl) return;
+    btn.addEventListener("click", function () {
+      if (!lastSummary.text) return;
+      copyText(lastSummary.text).then(function (ok) {
+        statusEl.textContent = ok
+          ? "신청 요약을 복사했습니다. " + CONTACT_EMAIL + "로 보내 주시면 담당자가 확인합니다."
           : "자동 복사가 되지 않았습니다. 접수 요약 부분을 직접 선택해 복사해 주세요.";
-      }
+      });
     });
-  });
+  }
+
+  bindCopy(copyBtn, copyStatus);
+  bindCopy(successCopyBtn, successCopyStatus);
 
   /* ───────────── 4. 초기화 ───────────── */
   resetBtn.addEventListener("click", function () {
     form.reset();
     clearErrors();
     hidePreview();
-    lastSummary = { text: "", subject: "", items: [] };
+    hideSuccess();
+    lastSummary = { text: "", subject: "", items: [], record: null, brand: "" };
     var first = $("f-brand");
     if (first) first.focus();
   });
 
   /* mailto 링크 클릭 시 상태 안내 */
-  mailBtn.addEventListener("click", function () {
-    if (copyStatus) {
-      copyStatus.textContent = "메일 앱이 열리면 받는 사람 " + CONTACT_EMAIL + "과 첨부된 신청서 내용을 확인한 뒤 전송을 눌러 주세요.";
-    }
-  });
+  if (mailBtn) {
+    mailBtn.addEventListener("click", function () {
+      if (copyStatus) {
+        copyStatus.textContent = "메일 앱이 열리면 받는 사람 " + CONTACT_EMAIL + "과 첨부된 신청서 내용을 확인한 뒤 전송을 눌러 주세요.";
+      }
+    });
+  }
 })();
