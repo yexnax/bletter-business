@@ -1,13 +1,13 @@
 /* BLETTER 비즈니스 — business.bletter.kr
  * · 모바일 메뉴 토글
  * · 8단계 캠페인 등록 신청서 유효성 검사
- * · 접수 요약 미리보기 · 전체 복사 · mailto(ye@yexna.kr) 바로 보내기
+ * · 접수 요약 미리보기 · 전체 복사 · mailto(ad@bletter.kr) 바로 보내기
  * · 제출 데이터는 어디에도 전송하지 않습니다. (서버 없음)
  */
 (function () {
   "use strict";
 
-  var CONTACT_EMAIL = "ye@yexna.kr";
+  var CONTACT_EMAIL = "ad@bletter.kr";
 
   /* ───────────── 1. 모바일 메뉴 ───────────── */
   var navToggle = document.getElementById("navToggle");
