@@ -453,6 +453,11 @@ legend { padding: 0; }
 .sol-list li { position: relative; padding-left: 18px; font-size: 13.8px; line-height: 1.6; color: var(--ink-2); }
 .sol-list li::before { content: ""; position: absolute; left: 2px; top: .68em; width: 6px; height: 6px; border-radius: 2px; background: var(--butter-400); }
 .sol-list li strong { color: var(--ink); }
+.sol-channel-chips { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 6px; }
+.sol-channel-chips li {
+  padding: 5px 10px; border: 1px solid var(--line); border-radius: var(--pill);
+  background: var(--bg-soft); font-size: 12px; font-weight: 600; color: var(--ink-2);
+}
 .sol-action { margin-top: auto; padding-top: 22px; display: flex; flex-wrap: wrap; gap: 10px; }
 .sol-sub-grid { margin-top: 20px; display: grid; grid-template-columns: 1fr; gap: 10px; }
 .sol-sub { border: 1px solid var(--line-soft); background: var(--bg-soft); border-radius: 12px; padding: 20px 18px; }
