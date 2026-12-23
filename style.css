@@ -454,7 +454,7 @@ legend { padding: 0; }
 .sol-list li::before { content: ""; position: absolute; left: 2px; top: .68em; width: 6px; height: 6px; border-radius: 2px; background: var(--butter-400); }
 .sol-list li strong { color: var(--ink); }
 .sol-action { margin-top: auto; padding-top: 22px; display: flex; flex-wrap: wrap; gap: 10px; }
-.sol-sub-grid { margin-top: 20px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.sol-sub-grid { margin-top: 20px; display: grid; grid-template-columns: 1fr; gap: 10px; }
 .sol-sub { border: 1px solid var(--line-soft); background: var(--bg-soft); border-radius: 12px; padding: 20px 18px; }
 .sol-sub-tag { font-family: var(--font-en); font-size: 10.5px; font-weight: 700; letter-spacing: .12em; color: var(--muted); }
 .sol-sub h4 { margin-top: 8px; font-size: 16px; font-weight: 800; letter-spacing: -.015em; line-height: 1.4; }
@@ -480,7 +480,6 @@ legend { padding: 0; }
   .footer-inner { grid-template-columns: 1fr 1fr; }
   .footer-brand { grid-column: 1 / -1; }
   .why-grid { grid-template-columns: 1fr; }
-  .sol-sub-grid { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 860px) {
