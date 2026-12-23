@@ -37,3 +37,6 @@ create policy "brand_inquiries_insert_anon"
   on public.brand_inquiries for insert
   to anon, authenticated
   with check (true);
+
+-- 4) 대표 썸네일 이미지 URL (2026-12-24 additive — 버킷·Storage 정책은 brand_thumbnails.sql 참고)
+alter table public.brand_inquiries add column if not exists thumbnail_url text;

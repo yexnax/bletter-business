@@ -14,6 +14,9 @@
   var SUPABASE_URL = "https://jpszwbjqcrklxsxahniy.supabase.co";
   var SUPABASE_PUBLISHABLE_KEY = "sb_publishable_KlAGP1AVgdeSbjRz1yze-g_z57UUX7T";
   var INQUIRY_ENDPOINT = SUPABASE_URL + "/rest/v1/brand_inquiries";
+  var THUMB_BUCKET = "brand-thumbnails";
+  var THUMB_MAX_BYTES = 5242880;
+  var THUMB_TYPES = ["image/jpeg", "image/png", "image/webp"];
   var LIVE_STATS_URL = "https://bletter.kr/data/campaigns.json";
 
   /* ───────────── 0-1. bletter.kr 실시간 캠페인 수치 ───────────── */
@@ -148,7 +151,18 @@
   var successCopyBtn = $("successCopyBtn");
   var successCopyStatus = $("successCopyStatus");
   var successMeta = $("successMeta");
+  var successThumbNote = $("successThumbNote");
   var successMailBtn = $("successMailBtn");
+  var thumbInput = $("f-thumbnail");
+  var thumbEmpty = $("thumbEmpty");
+  var thumbPreview = $("thumbPreview");
+  var thumbPreviewImg = $("thumbPreviewImg");
+  var thumbName = $("thumbName");
+  var thumbSize = $("thumbSize");
+  var thumbRemoveBtn = $("thumbRemoveBtn");
+  var thumbError = $("err-thumbnail");
+  var thumbFile = null;
+  var thumbPreviewUrl = null;
   var submitDefaultLabel = submitBtn ? submitBtn.textContent : "신청서 바로 접수하기";
   var isSubmitting = false;
 
@@ -301,6 +315,35 @@
     }
   }
 
+  function composeSummaryText(items) {
+    var lines = ["[BLETTER 비즈니스] 캠페인 등록 신청서", ""];
+    items.forEach(function (row) { lines.push(row[0] + ": " + row[1]); });
+    lines.push("");
+    lines.push("— 본 신청서는 business.bletter.kr 셀프 등록 신청서에서 작성되었습니다.");
+    lines.push("수신: " + CONTACT_EMAIL);
+    return lines.join("\n");
+  }
+
+  function insertSummaryRowBeforeAgree(summary, row) {
+    var insertAt = summary.items.length;
+    for (var i = 0; i < summary.items.length; i++) {
+      if (summary.items[i][0] === "확인 동의") { insertAt = i; break; }
+    }
+    summary.items.splice(insertAt, 0, row);
+    summary.text = composeSummaryText(summary.items);
+  }
+
+  function setSummaryThumbnail(summary, url) {
+    summary.record.thumbnail_url = url || null;
+    if (url) insertSummaryRowBeforeAgree(summary, ["대표 썸네일 이미지 URL", url]);
+  }
+
+  function noteSummaryThumbnailFailure(summary) {
+    summary.record.thumbnail_url = null;
+    summary.record.payload.thumbnail_upload = "failed";
+    insertSummaryRowBeforeAgree(summary, ["대표 썸네일 이미지", "자동 업로드 실패 — 이미지는 " + CONTACT_EMAIL + "로 별도 전송 필요"]);
+  }
+
   function buildSummary() {
     var brand = val("f-brand");
     var name = val("f-name");
@@ -333,11 +376,7 @@
     ];
 
     var subject = "[브레터 비즈니스] 캠페인 등록 신청 — " + brand;
-    var lines = ["[BLETTER 비즈니스] 캠페인 등록 신청서", ""];
-    items.forEach(function (row) { lines.push(row[0] + ": " + row[1]); });
-    lines.push("");
-    lines.push("— 본 신청서는 business.bletter.kr 셀프 등록 신청서에서 작성되었습니다.");
-    lines.push("수신: " + CONTACT_EMAIL);
+    var text = composeSummaryText(items);
 
     var record = {
       brand_name: brand,
@@ -348,6 +387,7 @@
       campaign_type: ctype,
       budget_text: offer,
       mission: mission,
+      thumbnail_url: null,
       payload: {
         offer: offer,
         headcount: Number(headcount),
@@ -360,7 +400,7 @@
       }
     };
 
-    return { items: items, subject: subject, text: lines.join("\n"), record: record, brand: brand };
+    return { items: items, subject: subject, text: text, record: record, brand: brand, thumbnailFile: thumbFile, thumbUploadFailed: false };
   }
 
   function renderPreview(summary) {
@@ -387,6 +427,7 @@
   function hideSuccess() {
     if (successBox && !successBox.hidden) successBox.hidden = true;
     if (successCopyStatus) successCopyStatus.textContent = "";
+    if (successThumbNote) { successThumbNote.hidden = true; successThumbNote.textContent = ""; }
     if (submitBtn && !isSubmitting) {
       submitBtn.disabled = false;
       submitBtn.textContent = submitDefaultLabel;
@@ -411,6 +452,18 @@
     if (successMeta) {
       var now = formatKstNow();
       successMeta.textContent = (now ? "접수 시각 " + now + " · " : "") + "회신 " + CONTACT_EMAIL + " (평균 24시간 내)";
+    }
+    if (successThumbNote) {
+      if (summary.thumbUploadFailed) {
+        successThumbNote.textContent = "대표 썸네일 이미지는 자동 업로드되지 않았습니다. 신청서는 정상 접수되었으니, 이미지는 " + CONTACT_EMAIL + "로 보내 주세요.";
+        successThumbNote.hidden = false;
+      } else if (summary.record && summary.record.thumbnail_url) {
+        successThumbNote.textContent = "대표 썸네일 이미지가 신청서에 함께 저장되었습니다.";
+        successThumbNote.hidden = false;
+      } else {
+        successThumbNote.textContent = "";
+        successThumbNote.hidden = true;
+      }
     }
     if (successMailBtn) {
       successMailBtn.href = "mailto:" + CONTACT_EMAIL +
@@ -438,6 +491,31 @@
     if (preview) preview.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
+  function uploadThumbnail(file) {
+    var ext = file.type === "image/png" ? "png" : (file.type === "image/webp" ? "webp" : "jpg");
+    var rand = "";
+    try {
+      var bytes = new Uint8Array(6);
+      window.crypto.getRandomValues(bytes);
+      for (var i = 0; i < bytes.length; i++) rand += ("0" + bytes[i].toString(16)).slice(-2);
+    } catch (err) {
+      rand = Math.random().toString(36).slice(2, 10) + Math.random().toString(36).slice(2, 6);
+    }
+    var path = "thumb-" + Date.now() + "-" + rand + "." + ext;
+    return fetch(SUPABASE_URL + "/storage/v1/object/" + THUMB_BUCKET + "/" + path, {
+      method: "POST",
+      headers: {
+        "apikey": SUPABASE_PUBLISHABLE_KEY,
+        "Authorization": "Bearer " + SUPABASE_PUBLISHABLE_KEY,
+        "Content-Type": file.type
+      },
+      body: file
+    }).then(function (res) {
+      if (!res.ok) throw new Error("thumb " + res.status);
+      return SUPABASE_URL + "/storage/v1/object/public/" + THUMB_BUCKET + "/" + path;
+    });
+  }
+
   function submitInquiry(summary) {
     if (isSubmitting) return;
     hideSuccess();
@@ -447,15 +525,27 @@
       submitBtn.disabled = true;
       submitBtn.textContent = "접수 중…";
     }
-    fetch(INQUIRY_ENDPOINT, {
-      method: "POST",
-      headers: {
-        "apikey": SUPABASE_PUBLISHABLE_KEY,
-        "Authorization": "Bearer " + SUPABASE_PUBLISHABLE_KEY,
-        "Content-Type": "application/json",
-        "Prefer": "return=minimal"
-      },
-      body: JSON.stringify(summary.record)
+    var uploadPromise = summary.thumbnailFile
+      ? uploadThumbnail(summary.thumbnailFile).then(function (url) { return url; }, function () { return null; })
+      : Promise.resolve(null);
+
+    uploadPromise.then(function (thumbUrl) {
+      if (thumbUrl) {
+        setSummaryThumbnail(summary, thumbUrl);
+      } else if (summary.thumbnailFile) {
+        summary.thumbUploadFailed = true;
+        noteSummaryThumbnailFailure(summary);
+      }
+      return fetch(INQUIRY_ENDPOINT, {
+        method: "POST",
+        headers: {
+          "apikey": SUPABASE_PUBLISHABLE_KEY,
+          "Authorization": "Bearer " + SUPABASE_PUBLISHABLE_KEY,
+          "Content-Type": "application/json",
+          "Prefer": "return=minimal"
+        },
+        body: JSON.stringify(summary.record)
+      });
     }).then(function (res) {
       if (!res.ok) throw new Error("inquiry " + res.status);
       isSubmitting = false;
@@ -512,6 +602,74 @@
     hideSuccess();
   });
 
+  /* ───────────── 2-1. 대표 썸네일 이미지 (선택) ───────────── */
+  function setThumbError(message) {
+    if (!thumbError) return;
+    thumbError.textContent = message || "";
+    thumbError.hidden = !message;
+  }
+
+  function clearThumb() {
+    if (thumbPreviewUrl) {
+      try { URL.revokeObjectURL(thumbPreviewUrl); } catch (err) { /* ignore */ }
+      thumbPreviewUrl = null;
+    }
+    thumbFile = null;
+    if (thumbInput) thumbInput.value = "";
+    if (thumbPreviewImg) { thumbPreviewImg.removeAttribute("src"); thumbPreviewImg.alt = "대표 썸네일 미리보기"; }
+    if (thumbName) thumbName.textContent = "";
+    if (thumbSize) thumbSize.textContent = "";
+    if (thumbPreview) thumbPreview.hidden = true;
+    if (thumbEmpty) thumbEmpty.hidden = false;
+  }
+
+  function formatFileSize(bytes) {
+    if (bytes >= 1024 * 1024) return (bytes / (1024 * 1024)).toFixed(1).replace(/\.0$/, "") + "MB";
+    return Math.max(1, Math.round(bytes / 1024)) + "KB";
+  }
+
+  if (thumbInput) {
+    thumbInput.addEventListener("change", function () {
+      var file = thumbInput.files && thumbInput.files[0];
+      setThumbError("");
+      if (!file) { clearThumb(); hidePreview(); hideSuccess(); return; }
+      if (THUMB_TYPES.indexOf(file.type) === -1) {
+        clearThumb();
+        setThumbError("JPG · PNG · WEBP 이미지만 올릴 수 있습니다.");
+        return;
+      }
+      if (file.size > THUMB_MAX_BYTES) {
+        clearThumb();
+        setThumbError("이미지 파일은 최대 5MB까지 올릴 수 있습니다.");
+        return;
+      }
+      if (thumbPreviewUrl) {
+        try { URL.revokeObjectURL(thumbPreviewUrl); } catch (err) { /* ignore */ }
+      }
+      thumbFile = file;
+      thumbPreviewUrl = URL.createObjectURL(file);
+      if (thumbPreviewImg) {
+        thumbPreviewImg.src = thumbPreviewUrl;
+        thumbPreviewImg.alt = "대표 썸네일 미리보기: " + file.name;
+      }
+      if (thumbName) thumbName.textContent = file.name;
+      if (thumbSize) thumbSize.textContent = formatFileSize(file.size) + " · " + (file.type === "image/png" ? "PNG" : file.type === "image/webp" ? "WEBP" : "JPG");
+      if (thumbEmpty) thumbEmpty.hidden = true;
+      if (thumbPreview) thumbPreview.hidden = false;
+      hidePreview();
+      hideSuccess();
+    });
+  }
+
+  if (thumbRemoveBtn) {
+    thumbRemoveBtn.addEventListener("click", function () {
+      clearThumb();
+      setThumbError("");
+      hidePreview();
+      hideSuccess();
+    });
+  }
+
   /* ───────────── 3. 복사 ───────────── */
   function legacyCopy(text) {
     var ta = document.createElement("textarea");
@@ -554,6 +712,8 @@
   /* ───────────── 4. 초기화 ───────────── */
   resetBtn.addEventListener("click", function () {
     form.reset();
+    clearThumb();
+    setThumbError("");
     clearErrors();
     hidePreview();
     hideSuccess();
