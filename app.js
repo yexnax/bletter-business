@@ -346,7 +346,7 @@
     if (first) first.focus();
   });
 
-  /* mailto 링크 클릭 시 상태 표시 */
+  /* mailto 링크 클릭 시 상태 안내 */
   mailBtn.addEventListener("click", function () {
     if (copyStatus) {
       copyStatus.textContent = "메일 앱이 열리면 받는 사람 " + CONTACT_EMAIL + "과 첨부된 신청서 내용을 확인한 뒤 전송을 눌러 주세요.";
